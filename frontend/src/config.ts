@@ -1,2 +1,2 @@
 export const BACKENDURL =
-  process.env.PRODUCTIONURL || "http://localhost:3001";
+  import.meta.env.VITE_BACKEND_URL || "http://localhost:3001";

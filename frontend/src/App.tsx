@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import axios from "axios";
+import { BACKENDURL } from "./config";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3001";
+const BACKEND_URL = BACKENDURL || "http://localhost:3001";
 
 const BOOT_LINES = [
   { text: "TerminalAI v1.0.0 — Linux & Bash Assistant", color: "#3fb950" },
@@ -46,7 +47,6 @@ function formatOutput(text: string) {
         </div>
       );
     }
-
     return (
       <div key={i} style={{ color: isError ? "#f85149" : "#8b949e", lineHeight: "1.8" }}>
         {line || "\u00A0"}
@@ -95,7 +95,7 @@ export default function App() {
     setHistoryIndex(-1);
     setShowSuggestions(false);
 
-    // Local commands — no API call needed
+    //local command
     if (cmd === "clear") {
       setEntries([]);
       return;
@@ -140,13 +140,18 @@ export default function App() {
         ...prev,
         { type: "output", content: res.data.reply },
       ]);
-    } catch (err) {
+    } catch (err :any) {
+      let errorMessage = "bash: unknown error occurred";
+      if (err.response) {
+      errorMessage = `bash: ${err.response.data?.error || "server error"}`;
+      } else if (err.request) {
+      errorMessage = "bash: connection refused — backend not reachable";
+      }
       setEntries((prev) => [
         ...prev,
         {
           type: "output",
-          content:
-            "bash: connection error — make sure backend is running on port 3001",
+          content:errorMessage,
           isError: true,
         },
       ]);
@@ -178,87 +183,27 @@ export default function App() {
   const mono = "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace";
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#0d1117",
-        padding: "24px",
-        fontFamily: mono,
-      }}
-    >
+    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0d1117", padding: "16px",fontFamily: mono}}>
       <link
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"//UI font specific thingi
         rel="stylesheet"
       />
-
-      <div
-        style={{
-          width: "100%",
-          maxWidth: "860px",
-          background: "#0d1117",
-          border: "1px solid #30363d",
-          borderRadius: "12px",
-          overflow: "hidden",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.6)",
-        }}
-      >
-        {/* Title bar */}
-        <div
-          style={{
-            background: "#161b22",
-            padding: "12px 18px",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            borderBottom: "1px solid #30363d",
-          }}
-        >
+      <div style={{ width: "100%", maxWidth: "70vw",background: "#0d1117", border: "1px solid #30363d",borderRadius: "12px",overflow: "hidden",boxShadow: "0 8px 32px rgba(0,0,0,0.6)",}}>
+        <div style={{ background: "#161b22", padding: "12px 18px", display: "flex", alignItems: "center",  gap: "8px",borderBottom: "1px solid #30363d"}}>
           <div style={{ width: 12, height: 12, borderRadius: "50%", background: "#ff5f57" }} />
           <div style={{ width: 12, height: 12, borderRadius: "50%", background: "#febc2e" }} />
           <div style={{ width: 12, height: 12, borderRadius: "50%", background: "#28c840" }} />
-          <span
-            style={{
-              color: "#8b949e",
-              fontSize: "13px",
-              marginLeft: "auto",
-              marginRight: "auto",
-              letterSpacing: "0.02em",
-            }}
-          >
+          <span style={{color: "#8b949e", fontSize: "13px",marginLeft: "auto", marginRight: "auto",letterSpacing: "0.02em"}}>
             bash — TerminalAI v1.0.0
           </span>
         </div>
-
-        {/* Terminal body */}
-        <div
-          onClick={() => inputRef.current?.focus()}
-          style={{
-            padding: "20px 24px",
-            minHeight: "520px",
-            maxHeight: "75vh",
-            overflowY: "auto",
-            cursor: "text",
-            fontSize: "13.5px",
-            lineHeight: "1.8",
-          }}
-        >
-          {/* Boot lines */}
+        <div onClick={() => inputRef.current?.focus()} style={{ padding: "20px 24px", minHeight: "79vh",  maxHeight: "80vh", overflowY: "auto",cursor: "text",fontSize: "13.5px", lineHeight: "1.8" }}>
           {BOOT_LINES.map((line, i) => (
-            <div
-              key={i}
-              style={{
-                color: line.color,
-                marginBottom: i === BOOT_LINES.length - 1 ? "16px" : "0",
-              }}
-            >
+            <div key={i}style={{ color: line.color,marginBottom: i === BOOT_LINES.length - 1 ? "16px" : "0" }}>
               {line.text}
             </div>
           ))}
 
-          {/* Suggestion chips */}
           {showSuggestions && (
             <div style={{ marginBottom: "20px" }}>
               <div style={{ color: "#3fb950", marginBottom: "10px", fontSize: "12px" }}>
@@ -266,23 +211,8 @@ export default function App() {
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                 {SUGGESTIONS.map((s) => (
-                  <button
-                    key={s}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleSubmit(s);
-                    }}
-                    style={{
-                      background: "transparent",
-                      border: "1px solid #30363d",
-                      borderRadius: "6px",
-                      color: "#58a6ff",
-                      fontSize: "12px",
-                      padding: "4px 10px",
-                      cursor: "pointer",
-                      fontFamily: mono,
-                      transition: "border-color 0.15s",
-                    }}
+                  <button key={s} onClick={(e) => { e.stopPropagation(); handleSubmit(s);}}
+                    style={{ background: "transparent", border: "1px solid #30363d", borderRadius: "6px", color: "#58a6ff", fontSize: "12px", padding: "4px 10px",cursor: "pointer", fontFamily: mono,transition: "border-color 0.15s", }}
                     onMouseEnter={(e) =>
                       ((e.target as HTMLButtonElement).style.borderColor = "#58a6ff")
                     }
@@ -296,8 +226,6 @@ export default function App() {
               </div>
             </div>
           )}
-
-          {/* Entries */}
           {entries.map((entry, i) => (
             <div key={i} style={{ marginBottom: "12px" }}>
               {entry.type === "command" && (
@@ -309,13 +237,7 @@ export default function App() {
                 </div>
               )}
               {entry.type === "output" && (
-                <div
-                  style={{
-                    paddingLeft: "20px",
-                    borderLeft: "2px solid #21262d",
-                    marginTop: "4px",
-                  }}
-                >
+                <div style={{ paddingLeft: "20px", borderLeft: "2px solid #21262d", marginTop: "4px", }}>
                   {entry.isError ? (
                     <div style={{ color: "#f85149" }}>{entry.content}</div>
                   ) : (
@@ -325,8 +247,6 @@ export default function App() {
               )}
             </div>
           ))}
-
-          {/* Loading indicator */}
           {loading && (
             <div style={{ marginBottom: "12px" }}>
               <div style={{ display: "flex", gap: "8px" }}>
@@ -337,50 +257,19 @@ export default function App() {
               </div>
             </div>
           )}
-
-          {/* Input line */}
           {!loading && (
             <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
               <span style={{ color: "#3fb950", whiteSpace: "nowrap" }}>
                 user@terminalai:~$
               </span>
-              <input
-                ref={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                disabled={loading}
-                autoComplete="off"
-                spellCheck={false}
-                style={{
-                  flex: 1,
-                  background: "transparent",
-                  border: "none",
-                  outline: "none",
-                  color: "#e6edf3",
-                  fontFamily: mono,
-                  fontSize: "13.5px",
-                  caretColor: "#3fb950",
-                }}
-              />
+              <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={handleKeyDown} disabled={loading} autoComplete="off" spellCheck={false}
+                style={{flex: 1, background: "transparent",border: "none", outline: "none",color: "#e6edf3",fontFamily: mono, fontSize: "13.5px", caretColor: "#3fb950" }} />
             </div>
           )}
-
           <div ref={bottomRef} />
         </div>
 
-        {/* Footer */}
-        <div
-          style={{
-            background: "#161b22",
-            borderTop: "1px solid #30363d",
-            padding: "8px 18px",
-            display: "flex",
-            gap: "24px",
-            fontSize: "11px",
-            color: "#484f58",
-          }}
-        >
+        <div style={{ background: "#161b22", borderTop: "1px solid #30363d",padding: "8px 18px", display: "flex", gap: "24px", fontSize: "11px", color: "#484f58" }}>
           <span><span style={{ color: "#3fb950" }}>↑↓</span> history</span>
           <span><span style={{ color: "#3fb950" }}>Enter</span> send</span>
           <span><span style={{ color: "#3fb950" }}>Ctrl+L</span> clear</span>
