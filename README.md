@@ -5,7 +5,8 @@ This project is a terminal-style chatbot focused only on Linux, bash, and DevOps
 Instead of building a generic chatbot, I wanted to create something that actually feels useful for developers — like a small assistant you can use when working in the terminal.
 
 ---
-<img width="1634" height="854" alt="{779E6C1E-4005-4A49-8279-ADB6E973ED42}" src="https://github.com/user-attachments/assets/7615d135-3b84-4f51-843b-19aff49a7a45" />
+<img width="1558" height="904" alt="{72CF8125-4CEC-4D61-8CE5-FEA87C960DA0}" src="https://github.com/user-attachments/assets/a49288bc-e2f9-4387-ae18-25dd74e6e50a" />
+
 
 ## What it does
 
