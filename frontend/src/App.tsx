@@ -63,7 +63,7 @@ function LoadingDots() {
   }, []);
   return (
     <span style={{ letterSpacing: "2px" }}>
-      {"processing" + ".".repeat(dots)}
+      {"thinking" + ".".repeat(dots)}
     </span>
   );
 }
