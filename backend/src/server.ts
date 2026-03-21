@@ -88,7 +88,7 @@ app.post("/api/chat", async (req: Request, res: Response) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`terminalAI backend is running on http://localhost:${PORT}`);
+  console.log(`terminalAI backend server is on:${PORT}`);
 });
 
 export default app;
